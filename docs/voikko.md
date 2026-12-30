@@ -1,14 +1,21 @@
 # Finnish proofing with Voikko
 
-> **Last reviewed:** 2026-11-27 · **Last updated:** 2026-11-27 · **Change:** minor (upstream 0.19.1 sync retaining Finnish proofing)
+> **Last reviewed:** 2026-12-30 · **Last updated:** 2026-12-30 · **Change:** minor (upstream 0.22.0 sync retaining Finnish proofing)
 
-## Upstream 0.19.1 sync (2026-11-27)
+## Upstream 0.22.0 sync (2026-12-30)
 
-The fork incorporates the November 25 WordCraft v0.19.1 release (`5d658dc0`).
-The release uses the same craft-libs revision (`93dac78c`) as the previous sync.
-The Finnish interface and Voikko dictionary are embedded on desktop and WebAssembly.
+The fork incorporates [WordCraft v0.22.0](https://github.com/storytold/wordcraft/commit/e059dd7ec2d5477a367195d7789ad085a39a8368).
+The vendored `craft-proof` follows [craft-libs `c09cc994`](https://github.com/storytold/craft-libs/tree/c09cc994ba803972cbf7ae7f0c911035a6f43ce4/crates/proof)
+with the fork’s Finnish integration. Builds without `CRAFT_I18N_DIR` still include
+the Finnish interface and Voikko data.
 
-### Building 0.19.1 on Apple Silicon
+WordCraft includes Finnish spelling, correction suggestions, grammar checking and
+hyphenation through the Rust implementation of Voikko. The engine and Finnish
+dictionary are built into the application, including WebAssembly builds. There
+is no Voikko package, DLL, Homebrew installation or dictionary download to manage.
+Voikko processes document text locally.
+
+### Building 0.22.0 on Apple Silicon
 
 Use native ARM64 Rust and Xcode Command Line Tools. Run these commands from the
 root of the synced repository to embed the same shared language data and fonts
@@ -27,82 +34,19 @@ export RUSTUP_TOOLCHAIN=1.95.0
 export CRAFT_I18N_DIR="$i18n_dir" CRAFT_I18N_REQUIRED=1
 export CRAFT_FONTS_DIR="$fonts_dir" CRAFT_FONTS_REQUIRED=1
 cargo test --locked -p wordcraft-voikko -p craft-proof
-cargo test --locked -p wordcraft-engine -p wordcraft-ui-egui finnish
+cargo test --locked -p wordcraft-layout -p wordcraft-engine -p wordcraft-ui-egui finnish
 cargo run --locked -p wordcraft-voikko --example smoke
 MACOS_SIGN_IDENTITY=- bash packaging/macos/package.sh --arch aarch64
-hdiutil verify dist/release/wordcraft-0.19.1-macos-aarch64.dmg
+hdiutil verify dist/release/wordcraft-0.22.0-macos-aarch64.dmg
+unzip -t dist/release/wordcraft-cli-0.22.0-macos-aarch64.zip
 ```
 
-The outputs are `dist/release/wordcraft-0.19.1-macos-aarch64.dmg` and
-`dist/release/wordcraft-cli-0.19.1-macos-aarch64.zip`. The packaging script verifies
-the app's ad-hoc signature before and after placing it inside the DMG. Native
-acceptance for this version requires the build and manual checks below.
-
-## Upstream 0.18.1 sync (2026-11-18)
-
-The fork incorporates upstream `6ef13b2c` and updates the vendored `craft-proof`
-to the upstream craft-libs revision `93dac78c`. The Finnish interface and Voikko
-dictionary remain embedded on desktop and WebAssembly. The pinned `craft-i18n`
-checkout supplies other interface catalogs and shared language data.
-
-Linux x86_64 validation on 2026-11-18 passed all nine `cargo +1.95.0 xtask ci`
-gates: formatting, strict Clippy, workspace tests, translation audit, language
-data, doctests, asset attribution, layering and WebAssembly. The workspace suite
-passed 5,887 tests with no failures and 10 existing ignored tests; all three
-pagination tests that failed in the 0.16.0 build now pass. Finnish spelling,
-suggestions, grammar, hyphenation, interface defaults and saved preferences pass.
-The translation audit reports 133 missing Finnish strings, which fall back to
-English, and 21 intentionally retained English strings.
-
-Tests and release builds use both the pinned `craft-i18n` data and the same
-`craft-fonts` revision as CI (`b076417b5880bd4154bd22f00695b1d28c6bea83`). Without
-that font input, the strict Arabic and CJK interface glyph tests fail; no tests
-were skipped or relaxed to pass this sync. The first release build also passed
-Finnish proofing and DOCX save/reopen checks. The final installer is validated
-separately after packaging.
-
-## Upstream 0.16.0 sync (2026-11-07)
-
-Synced upstream `02a802cb` while preserving embedded Rust Voikko and the Finnish
-interface. Upstream now loads translations from the pinned `craft-i18n` checkout;
-this fork also embeds its Finnish catalog as a fallback. Release builds use
-`CRAFT_I18N_DIR` at the revision in `craft-i18n.rev` for the other interface languages.
-Finnish remains available without that optional checkout. Mixed Finnish text keeps
-the upstream English and Spanish regional proofing variants.
-
-The complete CI run on 2026-11-07 did not pass: three upstream pagination
-tests concerning floats and footnotes also fail against the untouched 0.16.0
-release on this machine. The fork owner requested merging and pushing this
-version despite those known failures so it can be built and tested on the Mac.
-With those three tests excluded, 5,872 workspace tests passed; formatting,
-Clippy, the translation audit, language-data check, doctests, assets, layering
-and WebAssembly checks passed. The translation audit reported 67 interface
-strings without Finnish translations; they fall back to English. The packaged
-CLI passed Finnish spelling, suggestions, grammar and DOCX reopen checks.
-
-The three failing tests are in `wordcraft-layout`:
-
-- `a_float_anchored_on_a_line_a_footnote_pushes_on_is_drawn_on_the_next_page`
-- `a_float_anchored_on_a_line_widow_control_takes_on_is_drawn_on_the_next_page`
-- `a_footnote_pushed_on_by_a_float_coming_back_is_on_its_reference_s_page_only`
-
-## Upstream 0.14.0 validation (2026-11-02)
-
-All eight `cargo +1.95.0 xtask ci` gates passed, 4,818 tests passed,
-none failed and four upstream tests were ignored; all 17 WebAssembly crates checked.
-The graphical tests used Mesa software drivers (`VK_DRIVER_FILES` selecting
-`lvp_icd.json`, Mesa EGL vendor selection, `LIBGL_ALWAYS_SOFTWARE=1`) after the
-sandbox's concurrent NVIDIA/Vulkan driver enumeration crashed the test harness.
-The pagination fixture now uses the existing bundled-font helper and enough text
-to cross a page; its original boundary assertions remain intact.
-
-
-
-WordCraft includes Finnish spelling, correction suggestions, grammar checking and
-hyphenation through the Rust implementation of Voikko. The engine and Finnish
-dictionary are built into the application, including WebAssembly builds. There
-is no Voikko package, DLL, Homebrew installation or dictionary download to manage.
-No document text leaves the machine.
+With the default output directory, expect `dist/release/wordcraft-0.22.0-macos-aarch64.dmg` and
+`dist/release/wordcraft-cli-0.22.0-macos-aarch64.zip`. The packaging script verifies
+the ad-hoc signature on the app, the copy inside the DMG and a copy installed
+from the image. This build is for local testing and has no Apple notarization.
+Native acceptance of v0.22.0 on Apple Silicon is pending. Run the
+[manual checks](#tests-and-platform-checklist) on the packaged app.
 
 ## Using Finnish
 
@@ -110,7 +54,8 @@ Choose **File › Options › Language › Suomi** for the Finnish interface. An
 blank document and new documents then use Finnish proofing automatically. Existing
 documents keep their languages; an explicitly saved default proofing language takes
 precedence. The catalog from [PR #2807](https://github.com/storytold/wordcraft/pull/2807)
-includes 72 translations added for 0.10.0; see [localization-fi.md](localization-fi.md).
+includes 72 translations added for 0.10.0 and 107 added for 0.14.0.
+See [localization-fi.md](localization-fi.md).
 
 Select text and choose **Review → Language → Finnish**, or choose Finnish as the
 document's default language in that dialog. The status-bar language menu also
@@ -152,8 +97,9 @@ regressions are the primary safeguards, not this guard.
 
 ## Tests and platform checklist
 
-No system Voikko installation is needed for any of these tests. Finnish tests
-run in the normal suite rather than being ignored:
+No system Voikko installation is needed. Use the pinned language data and fonts
+shown in the [build recipe](#building-0220-on-apple-silicon) for the full suite.
+Install rustfmt, Clippy and the `wasm32-unknown-unknown` target for `cargo xtask ci`.
 
 ```sh
 cargo test --locked -p wordcraft-voikko -p craft-proof -p wordcraft-layout -p wordcraft-engine
@@ -161,10 +107,10 @@ cargo run --locked -p wordcraft-voikko --example smoke
 cargo xtask ci
 ```
 
-The `Finnish proofing` workflow runs the same tests on Linux x86_64, Windows
-x86_64 and macOS Apple Silicon. It is prepared here; adding a workflow does not
-mean those remote machines have already passed. The owner has confirmed that the
-Apple Silicon Mac version works; Windows user testing remains pending.
+Use the local commands above to verify this fork. The older `Finnish proofing`
+workflow still refers to `wordcraft-proof`, the dependency alias. Cargo selects
+the vendored package by its name, `craft-proof`. Native macOS and Windows
+acceptance for this version remains pending.
 
 Build the desktop and CLI on each machine with Rust 1.95.0 or newer. On Windows,
 use Rust's MSVC toolchain with Visual Studio C++ Build Tools and the Windows SDK.
@@ -182,7 +128,7 @@ remain `packaging/linux/package.sh`, `packaging/windows/package.ps1 -Arch x64`,
 and `packaging/macos/package.sh --arch aarch64`; see their headers for packaging
 tools and signing requirements. The Linux script needs nfpm for .deb generation.
 
-For a short manual test on **each** target:
+Run these checks on **each** target.
 
 1. Set Finnish as the default language in a new document.
 2. Type `Äiti ja koirra.`. Only `koirra` should have a spelling underline;
@@ -211,7 +157,75 @@ alongside the binaries and have maintainers review the dependency and dictionary
 licensing. No upstream acceptance, relicensing of WordCraft, or ongoing maintainer
 role for this contribution is assumed.
 
-## Local verification (2026-10-13)
+## Historical results
+
+These records apply to the versions identified in each entry.
+
+### Upstream 0.19.1 sync (2026-11-27)
+
+The November 25 WordCraft v0.19.1 release (`5d658dc0`) used the same craft-libs
+revision (`93dac78c`) as the previous sync. The fork retained the Finnish interface
+and embedded Voikko on desktop and WebAssembly.
+
+### Upstream 0.18.1 sync (2026-11-18)
+
+The fork incorporates upstream `6ef13b2c` and updates the vendored `craft-proof`
+to the upstream craft-libs revision `93dac78c`. The Finnish interface and Voikko
+dictionary remain embedded on desktop and WebAssembly. The pinned `craft-i18n`
+checkout supplies other interface catalogs and shared language data.
+
+Linux x86_64 validation on 2026-11-18 passed all nine `cargo +1.95.0 xtask ci`
+gates: formatting, strict Clippy, workspace tests, translation audit, language
+data, doctests, asset attribution, layering and WebAssembly. The workspace suite
+passed 5,887 tests with no failures and 10 existing ignored tests; all three
+pagination tests that failed in the 0.16.0 build now pass. Finnish spelling,
+suggestions, grammar, hyphenation, interface defaults and saved preferences pass.
+The translation audit reports 133 missing Finnish strings, which fall back to
+English, and 21 intentionally retained English strings.
+
+Tests and release builds use both the pinned `craft-i18n` data and the same
+`craft-fonts` revision as CI (`b076417b5880bd4154bd22f00695b1d28c6bea83`). Without
+that font input, the strict Arabic and CJK interface glyph tests fail; no tests
+were skipped or relaxed to pass this sync. The first release build also passed
+Finnish proofing and DOCX save/reopen checks. The final installer is validated
+separately after packaging.
+
+### Upstream 0.16.0 sync (2026-11-07)
+
+Synced upstream `02a802cb` while preserving embedded Rust Voikko and the Finnish
+interface. Upstream now loads translations from the pinned `craft-i18n` checkout;
+this fork also embeds its Finnish catalog as a fallback. Release builds use
+`CRAFT_I18N_DIR` at the revision in `craft-i18n.rev` for the other interface languages.
+Finnish remains available without that optional checkout. Mixed Finnish text keeps
+the upstream English and Spanish regional proofing variants.
+
+The complete CI run on 2026-11-07 did not pass: three upstream pagination
+tests concerning floats and footnotes also fail against the untouched 0.16.0
+release on this machine. The fork owner requested merging and pushing this
+version despite those known failures so it can be built and tested on the Mac.
+With those three tests excluded, 5,872 workspace tests passed; formatting,
+Clippy, the translation audit, language-data check, doctests, assets, layering
+and WebAssembly checks passed. The translation audit reported 67 interface
+strings without Finnish translations; they fall back to English. The packaged
+CLI passed Finnish spelling, suggestions, grammar and DOCX reopen checks.
+
+The three failing tests are in `wordcraft-layout`:
+
+- `a_float_anchored_on_a_line_a_footnote_pushes_on_is_drawn_on_the_next_page`
+- `a_float_anchored_on_a_line_widow_control_takes_on_is_drawn_on_the_next_page`
+- `a_footnote_pushed_on_by_a_float_coming_back_is_on_its_reference_s_page_only`
+
+### Upstream 0.14.0 validation (2026-11-02)
+
+All eight `cargo +1.95.0 xtask ci` gates passed, 4,818 tests passed,
+none failed and four upstream tests were ignored; all 17 WebAssembly crates checked.
+The graphical tests used Mesa software drivers (`VK_DRIVER_FILES` selecting
+`lvp_icd.json`, Mesa EGL vendor selection, `LIBGL_ALWAYS_SOFTWARE=1`) after the
+sandbox's concurrent NVIDIA/Vulkan driver enumeration crashed the test harness.
+The pagination fixture now uses the existing bundled-font helper and enough text
+to cross a page; its original boundary assertions remain intact.
+
+### Local verification (2026-10-13)
 
 Linux x86_64, Rust 1.95.0: 1,945 workspace tests passed, 0 failed, 2 unrelated
 tests ignored. The new adapter passes strict Clippy; all 17 WASM-safe workspace
@@ -308,7 +322,7 @@ Local outputs, relative to the checkout:
 The test instance was closed and its read-only DMG unmounted after verification.
 No release or PR was published; no ongoing maintainer role is assumed.
 
-## Upstream sync (2026-10-14)
+### Upstream sync (2026-10-14)
 
 Merged upstream `a124d58` (0.7.0, 70 commits after the previous base). Finnish
 remains built in. The shared adapter now reports Italian and Croatian Hunspell
@@ -327,7 +341,7 @@ The owner also confirmed manual acceptance of the previous Linux x86_64 `.deb`.
 The Mac acceptance above applies to the earlier tested commit; the merged version
 has not been retested on Mac or Windows.
 
-## Upstream sync (2026-10-18)
+### Upstream sync (2026-10-18)
 
 Merged upstream `f2e15cf` (0.8.0, 241 commits after the previous base). Finnish
 remains embedded. The adapter includes upstream Czech, Russian and Turkish
@@ -345,7 +359,7 @@ Independent review found no remaining merge-specific issues after removing a
 partial Turkish test dictionary that could interfere with upstream tests.
 Mac and Windows runtime checks have not been repeated for this revision.
 
-## Upstream sync (2026-10-22)
+### Upstream sync (2026-10-22)
 
 Merged upstream `9130181a` (0.10.0, 843 commits after the previous base).
 Finnish remains embedded. Mixed Finnish paragraphs preserve British and Canadian
@@ -367,6 +381,7 @@ precedence of an explicitly saved proofing default.
 
 | Date | Change | Summary |
 | --- | --- | --- |
+| 2026-12-30 | minor | Synced upstream v0.22.0 (`e059dd7e`), refreshed vendored craft-proof from craft-libs `c09cc994` and updated the Apple Silicon build recipe |
 | 2026-11-27 | minor | Synced upstream release v0.19.1 (`5d658dc0`) with the Finnish interface and embedded Voikko |
 | 2026-11-18 | minor | Synced upstream 0.18.1 (`6ef13b2c`) and refreshed vendored craft-proof from craft-libs `93dac78c` with Finnish Voikko support |
 | 2026-11-07 | minor | Synced upstream 0.16.0 (`02a802cb`); retained Finnish interface and embedded Voikko with craft-proof vendored from craft-libs `01315d9` |
