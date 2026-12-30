@@ -20,8 +20,14 @@ unicode-normalization = "0.1"
 
 [dev-dependencies]
 craft-testkit = { workspace = true }
-proptest = { workspace = true }
 tempfile = "3"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+proptest = { workspace = true }
+
+# Run the same property tests without subprocesses on WebAssembly.
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std", "bit-set"] }
 
 [build-dependencies]
 toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }

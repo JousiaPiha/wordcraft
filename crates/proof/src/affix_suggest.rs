@@ -899,8 +899,12 @@ mod tests {
         aff.push_str("SFX 9000 Y 1\nSFX 9000 0 s .\n");
         let d = AffixDict::from_hunspell(&aff, "3\nb/1,5000\nab/2\nkot/9000\n", &[]).unwrap();
         assert!(!d.stems().any(|s| s == "kots") && d.can_suggest("kots"));
-        // The gate asks for the word as typed; nightly adds the upper-case spelling (the case fallback).
-        let words = if craft_testkit::hostile::divisor() == 1 { vec![input.clone(), input.to_uppercase()] } else { vec![input.clone()] };
+        // Native CI can shorten the sweep. WebAssembly has no environment divisor and tests both spellings.
+        #[cfg(not(target_arch = "wasm32"))]
+        let both_cases = craft_testkit::hostile::divisor() == 1;
+        #[cfg(target_arch = "wasm32")]
+        let both_cases = true;
+        let words = if both_cases { vec![input.clone(), input.to_uppercase()] } else { vec![input.clone()] };
         for word in words {
             let got = suggest_in(&d, &word, 1, &Tuning::DEFAULT);
             assert_eq!(got.len(), 1, "accepted affixed candidate lost: {word}: {got:?}");

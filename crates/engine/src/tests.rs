@@ -104,7 +104,9 @@ fn voikko_review_corrects_finnish_and_undo_restores_it() {
 
 #[test]
 fn voikko_manual_hyphenation_returns_finnish_points() {
-    let mut d = wordcraft_doc::Document::from_text(&"ja kansantalous tietokone talossanikinko ".repeat(30));
+    // Vary the word spacing so a line wrap doesn't always land on the unbreakable "ja".
+    let phrase = "ja kansantalous tietokone talossanikinko ja talossanikinko tietokone ja kansantalous ja tietokone ";
+    let mut d = wordcraft_doc::Document::from_text(&phrase.repeat(12));
     std::sync::Arc::make_mut(&mut d.styles).default_chr.lang = Some("fi-FI".into());
     let mut s = Session::new(d);
     let c = run(&mut s, "layout.manualHyphenation", json!({}));
@@ -116,6 +118,7 @@ fn voikko_manual_hyphenation_returns_finnish_points() {
         other => panic!("unexpected candidate {other}"),
     };
     assert_eq!(c["points"], expected);
+    assert!(expected.as_array().unwrap().contains(&c["suggest"]), "{c}");
 }
 
 #[test]
