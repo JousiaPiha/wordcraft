@@ -1,13 +1,15 @@
 # Finnish interface
 
-> **Last reviewed:** 2026-11-27 · **Last updated:** 2026-11-27 · **Change:** minor (retained the Finnish interface in the upstream sync) · **Target:** WordCraft 0.19.1
+> **Last reviewed:** 2026-12-30 · **Last updated:** 2026-12-30 · **Change:** minor (retained the Finnish interface in the upstream sync) · **Target:** WordCraft 0.22.0
 
-## Upstream 0.19.1 sync (2026-11-27)
+## Upstream 0.22.0 sync (2026-12-30)
 
-The fork incorporates upstream release `5d658dc0`. The build uses `CRAFT_I18N_DIR` at the
-revision in `craft-i18n.rev` for the shared interface catalogs and embeds this
-fork's Finnish catalog when the checkout has none. Finnish remains available
-without the optional checkout.
+The fork incorporates upstream release `e059dd7e`. The build uses `CRAFT_I18N_DIR` at the
+revision in `craft-i18n.rev` (`02f5956`) for the shared interface catalogs. This
+revision includes the Hindi interface and shared Finnish labels in `locales/fi/common.tsv`.
+The build uses this fork’s `fi.tsv` for WordCraft labels when the checkout lacks
+`locales/fi/wordcraft.tsv`. App labels take precedence over shared labels.
+English and the local Finnish catalog remain available without that checkout.
 
 Choose **Suomi** under **File › Options › Language › Interface language**, or follow a Finnish system display
 language (`fi-FI`, `fi_FI.UTF-8`). The catalog code is `fi`; `ui.language` with `{"value":"fi"}`
@@ -58,14 +60,11 @@ that branch and adds 72 original translations for 0.10.0 and 107 further transla
 
 ## Verification and remaining scope
 
-`cargo test -p wordcraft-ui-egui --lib i18n::tests` covers Finnish locale tags (`fi`, `fi-FI`,
-`fi_FI.UTF-8`, `FI-fi`) and preference order, saving and restoring `fi`, unchanged document content,
-every key of every other catalog, no catalog errors, the command-search example, page and count
-wording, English fallback, and the letters `ÄÖÅäöåŠšŽž` plus every other accented letter the catalog
-uses in the bundled Inter (Regular, Medium, SemiBold) and JetBrains Mono. The shared catalog checks
-(validation, every tab and command translated) include Finnish automatically, and the on-demand
-interface audit (`untranslated_interface_text`) checks Finnish alongside the other complete
-catalogs.
+`cargo test --locked -p wordcraft-ui-egui --lib finnish` checks Finnish locale tags
+(`fi`, `fi-FI`, `fi_FI.UTF-8`, `FI-fi`), saved preferences, the language picker,
+unchanged document content, catalog validation, command search, page and count
+wording, English fallback and Finnish glyph coverage. Use `cargo xtask i18n-report`
+to see which labels still fall back to English.
 
 This build already includes the [Voikko contribution](voikko.md). Finnish UI sets
 `editing_lang` to `fi-FI`: an untouched blank document and subsequent new documents
@@ -74,6 +73,8 @@ installation. Existing documents retain their language, and a saved default chos
 in Review › Language takes precedence over the UI language. Tests exercise an actual
 Finnish misspelling and Voikko status after the UI logic has applied the setting.
 A native-speaker review of the catalog and the added translations remains welcome.
+
+### Historical 0.10.0 results
 
 The combined 0.10.0 build passed `cargo +1.95.0 xtask ci` on Linux x86_64:
 3,932 tests passed, none failed, four upstream tests remained ignored. Formatting,
@@ -84,6 +85,7 @@ passed. This includes the rendered-interface translation audit.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-30 | minor | Synced upstream v0.22.0 (`e059dd7e`) and retained the bundled Finnish catalog and Finnish editing-language default |
 | 2026-11-27 | minor | Synced upstream release v0.19.1 (`5d658dc0`) with the Finnish interface and embedded Voikko |
 | 2026-11-18 | minor | Synced upstream 0.18.1 (`6ef13b2c`) and retained the bundled Finnish catalog and Finnish editing-language default |
 | 2026-11-07 | minor | Synced upstream 0.16.0 (`02a802cb`); retained Finnish interface and embedded Voikko with craft-proof vendored from craft-libs `01315d9` |

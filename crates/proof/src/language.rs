@@ -1,94 +1,85 @@
 //! Language-aware proofing and hyphenation.
 
-use crate::{Issue, IssueKind};
+use crate::{Issue, IssueKind, ProofLang};
 
 /// Availability is separate from "no errors": missing dictionaries are not a
 /// successful proofing result.
 #[derive(Clone, Debug)]
 pub struct Status {
+    /// Whether this language can be checked now.
     pub available: bool,
+    /// Identifier of the proofing engine for this language.
     pub backend: &'static str,
+    /// Diagnostic when the engine or its dictionary is unavailable.
     pub reason: Option<String>,
 }
 
-fn english(language: &str) -> bool {
-    crate::ProofLang::from_tag(Some(language)).is_english()
-}
-
+/// Whether this language tag selects the embedded Finnish engine.
 pub fn finnish(language: &str) -> bool {
-    crate::ProofLang::from_tag(Some(language)) == crate::ProofLang::Fi
+    ProofLang::from_tag(Some(language)) == ProofLang::Fi
 }
 
-pub(crate) fn is_correct_finnish(word: &str) -> bool {
-    let lower = word.to_lowercase();
-    crate::in_user_dictionary(&lower)
-        || crate::ignored_words().read().unwrap_or_else(|e| e.into_inner()).contains(&lower)
-        || backend::spell(word) != Ok(false)
-}
-
-pub(crate) fn finnish_breaks(word: &str) -> Vec<usize> {
-    backend::hyphenate(word)
-}
-
+/// Report the spelling engine and dictionary availability for a language tag.
 pub fn status(language: &str) -> Status {
-    if english(language) {
+    let lang = ProofLang::from_tag(Some(language));
+    if lang.is_english() {
         Status { available: true, backend: "builtin-english", reason: None }
-    } else if finnish(language) {
+    } else if lang == ProofLang::Fi {
         let reason = backend::status().err();
         Status { available: reason.is_none(), backend: "voikko-rust", reason }
     } else {
-        let lang = crate::ProofLang::from_tag(Some(language));
         let available = crate::dictionary_loaded(lang).unwrap_or(false);
-        if lang == crate::ProofLang::Other {
+        if lang == ProofLang::Other {
             return Status { available: false, backend: "none", reason: Some("No proofing dictionary for this language".into()) };
         }
         Status { available, backend: "hunspell", reason: (!available).then(|| "No installed Hunspell dictionary for this language".into()) }
     }
 }
 
+/// Check a single-language span with the default spelling options.
 pub fn check_spelling(text: &str, language: &str) -> Vec<Issue> {
     check_spelling_with(text, language, &crate::Options::default())
 }
 
+/// Check a single-language span of at most 100,000 bytes with the given spelling options.
 pub fn check_spelling_with(text: &str, language: &str, options: &crate::Options) -> Vec<Issue> {
     if text.len() > 100_000 {
         return Vec::new();
     }
-    let lang = crate::ProofLang::from_tag(Some(language));
+    let lang = ProofLang::from_tag(Some(language));
     crate::spelling_issues(text, |_| lang, options)
 }
 
+/// Check a complete paragraph in one language.
 pub fn check_grammar(text: &str, language: &str) -> Vec<Issue> {
     check_grammar_in_context(text, language, true, true)
 }
 
 /// A language/exclusion boundary need not be a sentence or paragraph boundary.
 pub fn check_grammar_in_context(text: &str, language: &str, sentence_start: bool, paragraph_end: bool) -> Vec<Issue> {
-    if finnish(language) {
-        backend::grammar(text, sentence_start, paragraph_end)
-    } else {
-        crate::grammar_in(text, crate::ProofLang::from_tag(Some(language)), sentence_start)
-    }
+    let lang = ProofLang::from_tag(Some(language));
+    if lang == ProofLang::Fi { backend::grammar(text, sentence_start, paragraph_end) } else { crate::grammar_in(text, lang, sentence_start) }
 }
 
+/// Return up to `max` suggestions in the selected language.
 pub fn suggest(word: &str, language: &str, max: usize) -> Vec<String> {
-    if finnish(language) { backend::suggest(word, max) } else { crate::suggest_in(word, max, crate::ProofLang::from_tag(Some(language))) }
+    crate::suggest_in(word, max, ProofLang::from_tag(Some(language)))
 }
 
 /// Break points are character indices, matching the existing English API.
 pub fn hyphenate(word: &str, language: &str, limits: &crate::hyphen::Limits) -> Vec<usize> {
-    if !finnish(language) {
-        let lang = crate::ProofLang::from_tag(Some(language));
-        return if lang == crate::ProofLang::Other { Vec::new() } else { crate::hyphen::hyphen_points_in(word, limits, lang) };
+    let lang = ProofLang::from_tag(Some(language));
+    if lang != ProofLang::Fi {
+        return if lang == ProofLang::Other { Vec::new() } else { crate::hyphen::hyphen_points_in(word, limits, lang) };
     }
     let len = word.chars().count();
-    if !finnish(language) || len < limits.min_word || (!limits.capitalized && word.chars().next().is_some_and(char::is_uppercase)) {
+    if len < limits.min_word || (!limits.capitalized && word.chars().next().is_some_and(char::is_uppercase)) {
         return Vec::new();
     }
     backend::hyphenate(word).into_iter().filter(|&i| i >= limits.after_first && len.saturating_sub(i) >= limits.before_last).collect()
 }
 
-mod backend {
+pub(crate) mod backend {
     use super::{Issue, IssueKind};
     use std::cell::RefCell;
     use wordcraft_voikko::{Error, Voikko};
@@ -157,9 +148,9 @@ mod tests {
     #[test]
     fn upstream_hunspell_languages_remain_available() {
         crate::it::test_dict::install();
-        crate::hr::test_dict::install();
+        crate::hr::install_dictionary(crate::hr::test_dict::AFF, crate::hr::test_dict::DIC).unwrap();
         crate::ru::test_dict::install();
-        crate::cs::test_dict::install();
+        crate::cs::install_dictionary(crate::cs::test_dict::AFF, crate::cs::test_dict::DIC).unwrap();
         for tag in ["it-IT", "hr-HR", "ru-RU", "cs-CZ"] {
             let result = status(tag);
             assert!(result.available, "{tag}: {:?}", result.reason);

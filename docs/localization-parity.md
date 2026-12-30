@@ -1,8 +1,13 @@
 # Localization parity with Microsoft Word
 
-> **Last reviewed:** 2026-11-27 · **Last updated:** 2026-11-27 · **Change:** minor (upstream 0.19.1 sync retaining the Finnish interface and embedded Voikko); previously minor (Bosnian interface: `bs` in the language list, `bs-BA` system locales, catalog in storytold/craft-i18n); previously trivial (Arabic: the Home tab's Styles gallery reads from the right, its arrows at the left (#5566); readiness unchanged); previously trivial (table sort and formulas read the Panamanian balboa's `B/.` around a number (`B/. 1,250.50`, `1,250.50 B/.`), as Word does, matched only at the ends of the text so `1/.5` stays a fraction); previously trivial (Arabic: the dialogs of the mirrored Arabic interface read right to left: label-and-field rows, tables (list columns, the Models table), tile galleries and the Add/Remove arrows follow the reading direction, through one `rtl::Table` helper that draws exactly as before in English; no ranked gap closed, readiness estimates unchanged); previously minor (Options › Language redesign: Your languages, Add a language…, Set as default; the Dictionaries folder moved from Proofing); previously trivial (Language packs: the missing-pack bar works on a fresh install and counts the caret's language); previously trivial (Language lists: every installed and available Language pack's language can be chosen in Set Proofing Language, installed ones in Review › Language and the status bar; craft-i18n.rev at 9d6d54d: region names and the Language (Region) template in 35 locales, craft-i18n#145); previously trivial (craft-i18n.rev at cde4900: rows for Options › Language, the missing-pack bar and 28 Language pack language names in 35 locales, craft-i18n#136); previously trivial (craft-proof pin: French elision suggestions first, ca-ES-valencia reads the ca-valencia pack); previously minor (Arabic `ar` interface: craft-i18n catalog, mirrored shell, font fallback, #1195; 28 languages); previously trivial (Language packs: language-packs-2 is published and pinned: 75 packs, adding Danish, German (Germany, Austria, Switzerland), Esperanto, Estonian, Persian, Croatian, Hungarian, Norwegian (Bokmål, Nynorsk), Dutch and Swedish (Sweden, Finland)); previously trivial (Language packs: language-packs-1 is published and pinned, 61 packs; the language requests it covers); previously minor (Language packs: languages beyond English install their spelling dictionary and hyphenation as a pack from File › Options › Language or the missing-pack bar; the default build embeds English Language data only) · **Target:** Microsoft Word (Microsoft 365) for Mac 16.113.4
+This fork synced upstream v0.22.0 (`e059dd7e`) on 2026-12-30. Choosing [Suomi](localization-fi.md)
+enables embedded [Voikko](voikko.md) spelling, suggestions, grammar and hyphenation
+for new blank documents. A saved proofing default takes precedence. Existing
+documents keep their languages.
 
-This fork includes the Finnish interface and embedded Rust Voikko spelling, suggestions, grammar and hyphenation. New blank documents follow Suomi unless an explicit proofing default is saved; existing documents retain their languages. See [Voikko](voikko.md) and [Finnish interface](localization-fi.md). This fork synced upstream release v0.19.1 (`5d658dc0`) on 2026-11-27.
+> **Empty Recent list** · 2026-12-16 · File › Home and File › Open share the WordCraft catalog entry for “Documents you open will show up here.” Both pages expose the translated message to assistive technology (#10815).
+
+> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-12-30 · **Change:** minor (v0.22.0 sync with Finnish interface and embedded Voikko) · previously trivial (craft-i18n.rev at 02f5956: Hindi shared catalog, 889 rows such as File, Home, Bold and Undo, craft-i18n#678; 233 more Hindi WordCraft rows, craft-i18n#668); previously trivial (RFC-0011 cutover confirmation (#7861): documented release `CRAFT_I18N_DIR`/`CRAFT_I18N_REQUIRED=1` enforcement and recorded the measured binary and web sizes for English and the carry-over packs); previously minor (Hindi interface: `hi` in the language list, `hi-IN` system locales, Devanagari interface face, catalog in storytold/craft-i18n); previously minor (Bosnian interface: `bs` in the language list, `bs-BA` system locales, catalog in storytold/craft-i18n); previously trivial (Arabic: the Home tab's Styles gallery reads from the right, its arrows at the left (#5566); readiness unchanged); previously trivial (table sort and formulas read the Panamanian balboa's `B/.` around a number (`B/. 1,250.50`, `1,250.50 B/.`), as Word does, matched only at the ends of the text so `1/.5` stays a fraction); previously trivial (Arabic: the dialogs of the mirrored Arabic interface read right to left: label-and-field rows, tables (list columns, the Models table), tile galleries and the Add/Remove arrows follow the reading direction, through one `rtl::Table` helper that draws exactly as before in English; no ranked gap closed, readiness estimates unchanged); previously minor (Options › Language redesign: Your languages, Add a language…, Set as default; the Dictionaries folder moved from Proofing); previously trivial (Language packs: the missing-pack bar works on a fresh install and counts the caret's language); previously trivial (Language lists: every installed and available Language pack's language can be chosen in Set Proofing Language, installed ones in Review › Language and the status bar; craft-i18n.rev at 9d6d54d: region names and the Language (Region) template in 35 locales, craft-i18n#145); previously trivial (craft-i18n.rev at cde4900: rows for Options › Language, the missing-pack bar and 28 Language pack language names in 35 locales, craft-i18n#136); previously trivial (craft-proof pin: French elision suggestions first, ca-ES-valencia reads the ca-valencia pack); previously minor (Arabic `ar` interface: craft-i18n catalog, mirrored shell, font fallback, #1195; 28 languages); previously trivial (Language packs: language-packs-2 is published and pinned: 75 packs, adding Danish, German (Germany, Austria, Switzerland), Esperanto, Estonian, Persian, Croatian, Hungarian, Norwegian (Bokmål, Nynorsk), Dutch and Swedish (Sweden, Finland)); previously trivial (Language packs: language-packs-1 is published and pinned, 61 packs; the language requests it covers); previously minor (Language packs: languages beyond English install their spelling dictionary and hyphenation as a pack from File › Options › Language or the missing-pack bar; the default build embeds English Language data only) · **Target:** Microsoft Word (Microsoft 365) for Mac 16.113.4
 
 Interface languages, script support and proofing per language. How translation works (adding a
 language, the embedded catalogs): `crates/ui-egui/src/i18n.rs`. The catalogs, their format and
@@ -23,8 +28,8 @@ native-speaker review (human).
 
 ## What WordCraft ships (measured)
 
-- **30 interface languages**: English plus `zh-hans`, `zh-hant`, `ja`, Korean `ko` (#1216), `uk`, `es`, `pt-br`,
-  Serbian `sr`/`sr-latn` (#250), Estonian `et`, Turkish `tr`, Russian `ru`, Italian `it` (#594), German `de` (#574), Polish `pl`, Czech `cs`, Hungarian `hu`, French `fr`, Bulgarian `bg`, Vietnamese `vi` (#1434), Swedish `sv` (#1219), Croatian `hr` (#1271), Romanian `ro`, Slovenian `sl`, Dutch `nl`, Danish `da` (#2722), Arabic `ar` (#1195), Bosnian `bs` and Finnish `fi`.
+- **31 interface languages** with the pinned catalogs. English plus `zh-hans`, `zh-hant`, `ja`, Korean `ko` (#1216), `uk`, `es`, `pt-br`,
+  Serbian `sr`/`sr-latn` (#250), Estonian `et`, Turkish `tr`, Russian `ru`, Italian `it` (#594), German `de` (#574), Polish `pl`, Czech `cs`, Hungarian `hu`, French `fr`, Bulgarian `bg`, Vietnamese `vi` (#1434), Swedish `sv` (#1219), Croatian `hr` (#1271), Romanian `ro`, Slovenian `sl`, Dutch `nl`, Danish `da` (#2722), Arabic `ar` (#1195), Bosnian `bs`, Hindi `hi` and Finnish `fi`.
   Polish covers the built-in style names and the equation gallery. Hungarian, Bulgarian,
   Swedish, Romanian and Slovenian translate citation style names. A missing translation falls back to English and never fails a test or
   build. `cargo xtask i18n-report`, part of `cargo xtask ci`, prints per language the interface
@@ -32,8 +37,7 @@ native-speaker review (human).
   labels and ribbon locations, the File › Home greetings, disabled-control reasons and the equation
   gallery. The catalogs are embedded at build time from craft-i18n (`CRAFT_I18N_DIR`, the commit
   in `craft-i18n.rev`). English and the local Finnish catalog are available without that checkout.
-  The craft-i18n checker applies the
-  format checks to every language alike (rows parse, no duplicate keys, placeholders match the
+  The craft-i18n checker applies the same format checks to each language (rows parse, no duplicate keys, placeholders match the
   English, plural forms, ellipses); the report also lists rows the crate skips and strings kept in English. Font tests check that the bundled faces have a glyph for each catalog's letters.
   Tests of the lookup code (English fallback, contexts, placeholder templates, built-in style names,
   the per-thread language, command search) use small inline catalogs or the pseudo-language, so
@@ -46,7 +50,7 @@ native-speaker review (human).
   Read Aloud) aren't wrapped in `tl!` yet, so they show in English in every
   language: the true share of visible strings is **~93–95%** (estimated).
 - Pending PRs: Norwegian Bokmål (#208) and Nynorsk (#210), Hebrew with RTL (#20). Arabic UI landed (#1195).
-- **Proofing: English, Polish, Portuguese, Italian, Russian, Czech, Indonesian, Spanish and Finnish**, chosen per run from its language (`w:lang`, resolved through
+- **Proofing: English, Polish, Portuguese, Italian, Croatian, Turkish, Russian, Czech, Indonesian, Spanish, Gujarati, Hindi and Finnish**, chosen per run from its language (`w:lang`, resolved through
   the styles; Review › Language and the status bar set it: a short list, plus Set Proofing
   Language… for every built-in language and every installed or available Language pack language, and Set As Default for the document and future blank documents). Languages without proofing tools get
   no spelling or grammar marks (as in Word without the language's tools) instead of being flagged
@@ -65,7 +69,7 @@ shared items below.
 | English | en | source (100%) | ✅ | Latin ✅ | yes | **full** | 0 |
 | Simplified Chinese (Mandarin) | zh-hans | 929 entries; 98% of extracted, ~95% of visible | most; newer panes English | CJK ✅, IME ✅; Windows UI font fixed (#248); interface font chain covers every catalog character, installed CJK font after the embedded ones when it doesn't, PingFang found on macOS 12 (#486); font list by Chinese names (宋体, 微软雅黑, #505); word count counts each Han ideograph and kana as a word, not punctuation (#4547); no vertical text | no | partial | 3–5 |
 | Spanish | es | ~930; 98% / ~95% | most | Latin ✅ | no | partial | 1–2 |
-| Hindi | hi | 0 | ❌ | Devanagari shaping via HarfRust, untested; no hyphenation | no | none | 4–6 |
+| Hindi | hi | 2,962 entries plus 889 shared (craft-i18n `locales/hi/wordcraft.tsv`, `common.tsv`) | most; newer panes English | Devanagari interface face (craft-fonts Noto Sans Devanagari); document shaping via HarfRust, akshara hyphenation and spelling with an installed dictionary | yes | partial | 2–4 (earlier estimate) |
 | Arabic | ar | ~2,730 entries (craft-i18n `locales/ar/wordcraft.tsv`); 98% / ~95% | most; newer panes English | shaping, joining, lam-alef, bidi ✅ (#207); letters join across a change of formatting and past hidden or deleted text ✅ (#4093); mirrored UI ✅ (#1195; dialogs, tables and galleries read right to left); Arabic UI font fallback; no kashida; no proofing | no | partial | 2–4 (review + kashida/proofing elsewhere) |
 | French | fr | 2,615 entries (complete catalog) | all | Latin ✅ | no | partial (spelling and suggestions from the French Language pack, elided forms first: `Jadore` → `J'adore`; no grammar marks) | 1–2 (grammar) |
 | Portuguese | pt-br (pt-PT none) | ~930; 98% / ~95% (pt-BR) | most | Latin ✅ | no | partial | 2–4 (pt-BR finish + pt-PT) |
@@ -88,6 +92,7 @@ mainland glyph shapes (說, 這, 為, 戶), so an installed Traditional Chinese 
 macOS, Microsoft JhengHei on Windows, Noto Sans CJK TC (or Source Han Sans TW) on Linux; without one, and on the web, the
 Simplified Chinese order stays.
 Croatian (`hr-HR` system locales, `{"value":"hr"}`) has 2,507 entries: every key of the reference catalog, built-in style names and the equation gallery. Counts use count-neutral wording (`Riječi: 21`) because Croatian numerals take three noun forms. The catalog was written and checked by a native speaker; Croatian proofing is a separate change.
+
 Finnish (`fi-FI` system locales, `{"value":"fi"}`) includes the original translation by @jernbole-dot from [PR #2807](https://github.com/storytold/wordcraft/pull/2807) and later catalog updates. Choosing Suomi selects embedded Voikko for new blank documents. Existing documents and saved proofing defaults retain their languages. See [Finnish terminology and verification](localization-fi.md).
 
 Estonian uses the existing fonts, follows `et-EE` system locales, and is available in Options or
@@ -104,6 +109,7 @@ Slovenian (`sl-SI` system locales, `{"value":"sl"}`) has 2,614 entries: every ke
 catalog. Counts use count-neutral wording (`Besede: 21`); terminology: [`localization-sl.md`](localization-sl.md).
 Slovenian proofing is not included.
 Bosnian (`bs-BA` system locales, `{"value":"bs"}`) is Latin script; Cyrillic Bosnian stays in English. Its craft-i18n catalog has 2,508 WordCraft entries plus the shared catalog, with `one|few|other` plural rows. The catalog is an AI-assisted draft not yet reviewed by a native speaker; Bosnian proofing is not included; terminology: [`localization-bs.md`](localization-bs.md).
+Hindi (`hi-IN` system locales, `{"value":"hi"}`) is Devanagari script, drawn by the craft-fonts Noto Sans Devanagari interface face. Its craft-i18n catalog has 2,962 WordCraft entries plus the 889-entry shared catalog (`common.tsv`), an AI-assisted draft reviewed by a native speaker. Choosing the Hindi interface leaves the language of new documents unchanged. Hindi text can use an installed Hunspell dictionary.
 Hungarian follows `hu-HU` system locales and `{"value":"hu"}`, with a complete catalog of 2,419 entries: every key of
 the Russian catalog, built-in style names shown translated, plus the citation style names. Hungarian proofing is not included; terminology and conventions:
 [`localization-hu.md`](localization-hu.md).
@@ -136,11 +142,12 @@ Set Proofing Language › Set As Default keeps the chosen language in user prefe
 
 | Language | Spelling | Suggestions | Grammar | Hyphenation |
 |---|---|---|---|---|
-| English: American (`en-US`, other regions, text with no language), British spelling (`en-GB`, `en-AU`, `en-NZ`, `en-IE`, `en-ZA`, `en-IN`…), Canadian (`en-CA`) | SCOWL 2026 (`rel-2026.02.25`, size 60) Hunspell dictionaries, one per English: en-US, en-GB `-ise` (also the other British-spelling Englishes) and en-CA, embedded from craft-i18n `language-data/` and read by the affix engine (ordinals such as `21st` and `112th` by `COMPOUNDRULE`). A word is right when the English's own dictionary or our supplement (`en-extra.txt`) knows it (never because another English's does: `colourblind` is wrong in en-US), unless our list of ~280 American/British pairs (craft-i18n [`language-data/en-us/en-variants.txt`](https://github.com/storytold/craft-i18n/blob/main/language-data/en-us/en-variants.txt)) marks it as the other dialect's: each English flags the other dialect's spellings (`colour` in en-US; `color`, `center`, `analyze` in en-GB; `organise` in en-CA), British English accepts `-ize` and `-ise` (Oxford spelling, as Word does; SCOWL's en-GB `-ise` alone would flag `organize`), and a dialect's form of a known word is right even if the list lacks it (`realisation`). Text with no language takes any English's word. An English Hunspell dictionary in File › Options › Language › Dictionaries folder comes first (the document's own English); without the SCOWL files, an installed Hunspell English, then the Moby word list (public domain, ~165k words) built into craft-proof. No system dictionary needed | the dialect's own spelling first (`colour` → `color`), then the dialect's SCOWL dictionary's suggestions (its TRY/REP tables, one typo, a stem scan; a missing space only between two words of 3+ letters, last), in the dialect's spelling | repeated word, `a`/`an`, sentence capital, space before punctuation, double space | Moby dictionary, our Liang patterns, heuristic |
+| English: American (`en-US`, other regions, text with no language), Australian (`en-AU`), British spelling (`en-GB`, `en-NZ`, `en-IE`, `en-ZA`, `en-IN`…), Canadian (`en-CA`) | SCOWL 2026 (`rel-2026.02.25`, size 60) Hunspell dictionaries, one per English: en-US, en-AU, en-GB `-ise` (also the other British-spelling Englishes) and en-CA, embedded from craft-i18n `language-data/` and read by the affix engine (ordinals such as `21st` and `112th` by `COMPOUNDRULE`). A word is right when the English's own dictionary or our supplement (`en-extra.txt`) knows it (never because another English's does: `colourblind` is wrong in en-US), unless our list of ~280 American/British pairs (craft-i18n [`language-data/en-us/en-variants.txt`](https://github.com/storytold/craft-i18n/blob/main/language-data/en-us/en-variants.txt)) marks it as the other dialect's: each English flags the other dialect's spellings (`colour` in en-US; `color`, `center`, `analyze` in en-GB; `organise` in en-CA), British English accepts `-ize` and `-ise` (Oxford spelling, as Word does; SCOWL's en-GB `-ise` alone would flag `organize`), and a dialect's form of a known word is right even if the list lacks it (`realisation`). Text with no language takes any English's word. An English Hunspell dictionary in File › Options › Language › Dictionaries folder comes first (the document's own English); without the SCOWL files, an installed Hunspell English, then the Moby word list (public domain, ~165k words) built into craft-proof. No system dictionary needed | the dialect's own spelling first (`colour` → `color`), then the dialect's SCOWL dictionary's suggestions (its TRY/REP tables, one typo, a stem scan; a missing space only between two words of 3+ letters, last), in the dialect's spelling | repeated word, `a`/`an`, sentence capital, space before punctuation, double space | Moby dictionary, our Liang patterns, heuristic |
 | Russian (`ru`) | A Russian Hunspell dictionary installed on the system (`ru_RU` from the OS, a package manager, LibreOffice's `dict-ru` or the `WORDCRAFT_DICTIONARIES` folder; UTF-8, KOI8-R or Windows-1251; not bundled, so no Russian spelling marks without it), read by the same affix engine; `ё` optional (`елка`/`ёлка`, `еще`/`ещё`); hyphenated words whole, then by parts (`кто-то`, `по-русски`, `кое-где`, `северо-западный`, `ИИ-консультант`); solid compounds (`высокоэластичный`), `не` with adjectives, participles and verbal nouns (not verbs), productive prefixes (`ультра-`, `эко-`) and prefixed verbs; abbreviations with endings (`ГИПа`) and camel case left alone; our supplement of ~200 modern words with their declensions (craft-i18n [`language-data/ru/ru-extra.txt`](https://github.com/storytold/craft-i18n/blob/main/language-data/ru/ru-extra.txt): `маркетплейс`, `промокод`, `интеграция`, `колеровать`) | `ё`/`е` first, then slips within letter groups (unstressed vowels, voiced and voiceless pairs, `ь`/`ъ`), the common confusions (`жы`, `чя`, `тся`/`ться`, doubled consonants, unpronounced consonants: `здраствуй` → `здравствуй`), a missing space (`незнаю` → `не знаю`; not a preposition before a verb), one typo, then a stem scan | Russian messages: repeated word, space before punctuation, double space, sentence capital (knows `т. е.`, `г.`, `руб.`, `ул.`, initials, numbers, dialogue dashes), possibly missing comma before `что`/`чтобы`/`если`/`хотя`/`поскольку`/`который` and before `потому что` (not after conjunctions and particles such as `и`, `только`, `даже`, `так`, `для того`; not after a preposition; not in `хотя бы`, `что-то`), doubled punctuation | The rules of Russian word division as code (no pattern file): a vowel on each side, two letters at least, `ь`/`ъ`/`й` kept with the letter before, a break after `ъ`, a consonant cluster divided after its first consonant |
 | Polish (`pl`) | The Hunspell `pl_PL` dictionary installed on the system (OS package, Homebrew, LibreOffice, the folder set in File › Options › Language › Dictionaries folder, or `WORDCRAFT_DICTIONARIES`; not bundled, so no Polish spelling marks without it; Your languages there shows each language's proofing status, and Dictionary files the file each language found), read at runtime by a Hunspell-style affix engine (craft-proof [`src/affix.rs`](https://github.com/storytold/craft-libs/blob/main/crates/proof/src/affix.rs) in craft-libs); names capitalized, compounds part by part, `Kennedy'ego` | missing diacritics first (`zolw` → `żółw`), the dictionary's confusion table (`żeka` → `rzeka`, `chuśtawka` → `huśtawka`), missing space (`napewno` → `na pewno`), one typo, then a stem scan within two typos | Polish messages: repeated word, space before punctuation, double space, sentence capital (knows `np.`, `r.`, initials, ordinals, dialogue dashes), missing comma before `że`/`który`/`ponieważ`/`gdyż`/`aby`/`żeby`/`jeśli`/`jeżeli`/`gdyby`/`lecz` (not after `mimo`, `chyba`, `tak`, prepositions…), `we`/`ze` (`we wtorek`, `ze szkoły`), doubled punctuation | TeX Polish patterns (Kołodziejska, Jackowski, Ryćko; MIT option) with their 20 exception words; a Polish syllable heuristic for letters outside the alphabet |
 | Portuguese (`pt`, any region) | The Hunspell `pt_BR` dictionary installed on the system — VERO and its derivatives (same places as Polish; not bundled, LGPL/MPL), read at runtime by the same affix engine, which reads its `FLAG UTF-8`, 106 flags, continuation classes and `FORBIDDENWORD` spellings; names capitalized, compounds part by part (`guarda-roupa`, `ex-marido`) | missing accents first (`coraçao` → `coração`, `saude` → `saúde`), the dictionary's confusion table (`seje` → `seja`, `excessão` → `exceção`), missing space (`nãoé` → `não é`), one typo, then an accent-folding stem scan | Portuguese messages: repeated word (the emphatic doubles are allowed), space before punctuation, double space, sentence capital (knows `etc.`, `pág.`, `Dr.`, initials, ordinals, dialogue dashes), doubled punctuation; no comma rule — `que` opens a clause only sometimes | TeX Portuguese patterns (Rezende, Almeida, Araujo, Benevides; BSD 3-clause) with their 2 exception words |
-| Finnish (`fi`, any region; desktop and WASM) | embedded Voikko dictionary | Voikko | Voikko | Voikko insertion-only breaks |
+| Gujarati (`gu`) and Hindi (`hi`) | Installed Hunspell dictionaries (`gu_IN`, `hi_IN`) | From the dictionary | Generic checks | Akshara boundaries or Language pack patterns |
+| Finnish (`fi`, any region on desktop and WebAssembly) | embedded Voikko dictionary | Voikko | Voikko | Voikko insertion-only breaks |
 | Czech (`cs`, `cs-CZ`, `ces`, `cze`) | The system Hunspell `cs_CZ` dictionary, read at runtime (Debian/Ubuntu: `hunspell-cs`; the same system, LibreOffice and `WORDCRAFT_DICTIONARIES` search paths as Polish). No dictionary data is bundled; without an installed dictionary spelling stays off | suggestions from the loaded dictionary's MAP/REP/TRY/KEY tables, missing spaces and a stem scan; short-word splits rank after deleting an extra letter; NOSUGGEST stems and their derived forms are accepted when typed but excluded from suggestions | Czech messages (including Czech quotation marks) for repeated words, space before punctuation and double spaces only; digit-space-colon-space-digit ratios keep their spaces; no Czech-specific grammar rules | existing English fallback, as for `Other`; no Czech patterns bundled (the TeX/LibreOffice Czech patterns are GPL-2) |
 | Italian (`it`, any region) | The Hunspell `it_IT` dictionary installed on the system (same places as Polish and Portuguese; not bundled — the upstream file is GPL-licensed), read at runtime by the same affix engine; elided forms check the word after the apostrophe (`l'amico`, `un'idea`, `c'è`, `dov'è`, `senz'altro`), truncations keep their apostrophe (`po'`, `mo'`), hyphenated compounds part by part | missing accents first (`caffe` → `caffè`, `perche` → `perché`), the dictionary's confusion table, missing space (`perme` → `per me`), one typo, then an accent-folding stem scan | Italian messages: repeated word (emphatic doubles like `piano piano` are allowed), space before punctuation, double space, sentence capital (knows `ecc.`, `dott.`, `prof.`, initials, ordinals), doubled punctuation, `un pò` → `un po'`, `qual'è` → `qual è`, `E'` → `È`, `un'altro` → `un altro` and `un altra` → `un'altra` (gender from the ending, masculine `-ista`/`-ma`/`-cida`… left alone); these work without a dictionary; no comma rule | TeX Italian patterns (Beccari; MIT option), no exception words |
 | Turkish (`tr`, any region) | The Hunspell `tr_TR` dictionary installed on the system (same places as Polish; not bundled), read at runtime; proper nouns capitalized, apostrophe suffixes (`Ankara'da`, `WordCraft'ta`) and hyphenated compounds | missing diacritics / ASCII restoration first (`turkce` → `Türkçe`, `isik` → `ışık`), common confusion table (`yalnış` → `yanlış`, `herşey` → `her şey`), detached suffixes (`bende` → `ben de`, `geldinmi` → `geldi mi`), one typo | Turkish messages: repeated word (idiomatic reduplications allowed: `yavaş yavaş`), space before punctuation, double space, sentence capital (knows `vb.`, `vs.`, `prof.`, `dr.`), no comma before/after conjunctions (`ve`, `veya`, `de`), doubled punctuation | Turkish syllable rules (TDK rules); no external pattern file or word list needed |
@@ -153,11 +160,10 @@ Set Proofing Language › Set As Default keeps the chosen language in user prefe
 The dictionary file names each language looks for, the folders searched on each system and how to
 install one (`pt_BR` as the example): [spelling-dictionaries.md](spelling-dictionaries.md).
 
-Apple Silicon: the ARM64 ad-hoc package was exercised on macOS 26.6.2 with Rust
-1.95.0, including offline spelling, grammar, hyphenation, mixed-language formatting
-and DOCX reopening. Automated and screenshot checks passed, and the owner
-confirmed that the Mac version works. Windows runtime testing and acceptance
-remain pending. See [Mac results](voikko.md#apple-silicon-macos-2026-10-13).
+The [2026-10-13 Apple Silicon results](voikko.md#apple-silicon-macos-2026-10-13)
+cover offline spelling, grammar, hyphenation, mixed-language formatting and DOCX
+reopening on macOS 26.6.2. The owner confirmed that build worked. Native macOS
+and Windows acceptance for v0.22.0 remains open.
 
 Measured with the SJP.PL dictionary: every one of the ~4.5 million forms an independent expansion of its affix file
 produces is accepted, and 200,000 one-edit mutations that aren't words are all rejected; a check
@@ -179,10 +185,11 @@ allows); all other text is written from the meaning of the English. Italian proo
 A native speaker reviewed the catalog on 2026-10-14 (wording fixes, consistent terms).
 ### Language packs (CP4)
 
-English Language data is embedded in every build; every other language comes as a **Language
-pack** (its spelling dictionary, hyphenation patterns and licence texts), listed in craft-i18n's
-pinned pack index and installed through the font store into `<font store>/language-packs/<locale>/`
-([installing languages](spelling-dictionaries.md#language-packs)):
+This fork embeds the Finnish Voikko dictionary on desktop and WebAssembly.
+English spelling includes a built-in fallback. A **Language pack** provides a spelling
+dictionary, hyphenation patterns and licence texts. The font store installs packs
+from craft-i18n's pinned index into `<font store>/language-packs/<locale>/`.
+See [installing languages](spelling-dictionaries.md#language-packs).
 
 - File › Options › Language › Your languages lists English, the installed packs and the
   document's languages with each one's proofing status (Built in, Installed, Your own dictionary,
@@ -212,9 +219,20 @@ pinned pack index and installed through the font store into `<font store>/langua
   Persian, Esperanto); Mongolian and Thai stay hidden. Install reads it,
   or a test index named in `CRAFT_LANGUAGE_PACK_INDEX`. The default build still keeps the
   carry-over data embedded (English, plus the German, Polish, Portuguese and Italian patterns and
-  `ru-extra`). `CRAFT_PROOF_EMBED` selects the shared language data to embed in addition to
-  English, and `cargo xtask language` checks that configuration. The fork embeds its Finnish
-  Voikko dictionary separately on desktop and web.
+  `ru-extra`). Set `CRAFT_PROOF_EMBED` to choose which shared locales to embed alongside English. `cargo xtask language` checks that configuration. Finnish Voikko stays
+  embedded even with `CRAFT_PROOF_EMBED=en` on desktop and web (`packaging/web/package.sh` currently
+  runs `trunk build --release` leaving `CRAFT_PROOF_EMBED` unchanged, so an exported value
+  reaches `trunk` and an unset variable selects the default embed). All
+  release builds (`craft-common-actions` `release.yml`, `nightly-unsigned.yml`, `checkout-craft-i18n`)
+  and Flatpak builds check out `craft-i18n.rev` and set `CRAFT_I18N_DIR` and `CRAFT_I18N_REQUIRED=1`.
+  At `217f413` (against a build with the same interface catalogs and no `language-data/`), English
+  plus the small `*-extra.txt` supplements (2,629,371 bytes raw English data plus 7,498 bytes
+  `ru-extra.txt`) add 2,672,384 bytes to the stripped Linux x86_64 release binary (+1,253,249 bytes
+  gzip-9, +809,089 bytes zstd) and 2,675,400 bytes to the `wasm-opt -Oz` `.wasm` (+1,252,928 bytes
+  gzip-9, +805,898 bytes zstd); the four carry-over pattern files (`de`, `pl`, `pt`, `it`; 319,225
+  bytes raw) add a further 320,000 bytes to the stripped native binary (+138,475 bytes gzip-9,
+  +129,241 bytes zstd) and 319,637 bytes to the default-embed `.wasm` (+138,849 bytes gzip-9,
+  +99,764 bytes zstd; omitted when built with `CRAFT_PROOF_EMBED=en`).
 - Lithuanian [#4707](https://github.com/storytold/wordcraft/issues/4707), Romanian [#3438](https://github.com/storytold/wordcraft/issues/3438), Catalan [#2895](https://github.com/storytold/wordcraft/issues/2895)/[#4947](https://github.com/storytold/wordcraft/issues/4947), French [#1325](https://github.com/storytold/wordcraft/issues/1325), Greek [#2561](https://github.com/storytold/wordcraft/issues/2561), Slovak [#3806](https://github.com/storytold/wordcraft/issues/3806), Serbian [#4968](https://github.com/storytold/wordcraft/issues/4968) and Latvian [#4438](https://github.com/storytold/wordcraft/issues/4438) are available as Language packs, with Polish, Portuguese, Italian, Russian, Czech, Spanish, Bulgarian, Bosnian, Slovenian and the rest; language-packs-2 (75 packs) adds Dutch [#4145](https://github.com/storytold/wordcraft/issues/4145)/[#2505](https://github.com/storytold/wordcraft/issues/2505), German (Germany, Austria, Switzerland), Danish, Persian, Esperanto, Estonian, Croatian, Hungarian, Norwegian and Swedish through craft-proof's flag-based compounding. Mongolian (slow suggestions) and Thai (word segmentation) wait on craft-proof; Basque, Ukrainian and Uyghur are excluded on licence grounds. A language craft-proof has no rules of its own for
   (Lithuanian, Romanian, Dutch…) is spell-checked from its pack alone (`ProofLang::Pack`: the
   shared affix engine with default tuning, the pack's hyphenation, no grammar rules).
@@ -256,18 +274,19 @@ choice still wins; its Automatic entry follows the region again.
 Where the region comes from:
 - **File › Options › Advanced › Region** (saved; agents: `file.options {"region": "pl-PL"}`, `auto`
   returns to the system's);
-- else `WORDCRAFT_REGION` or `LC_ALL`;
-- else, on Unix, each convention from its own locale: numbers from `LC_NUMERIC` (else `LANG`),
-  paper from `LC_PAPER`, measurement from `LC_MEASUREMENT`;
-- else the platform's preferred locale: the macOS preferred locale (`en-PL`), the browser's
-  language on the web, and on Windows the home location (Settings › Time & language › Region)
-  with the display language. Word follows Windows' regional format instead, so an en-US format
-  set by someone living in Germany gives A4 and a decimal comma here; reading the regional format
-  needs Win32 calls that are `unsafe` in Rust, which WordCraft forbids.
+- else `WORDCRAFT_REGION`;
+- else, on Linux and the BSDs (and for the command line and headless agent sessions on every
+  platform), `LC_ALL`, then each convention from its own locale: numbers from `LC_NUMERIC` (else
+  `LANG`), paper from `LC_PAPER`, measurement from `LC_MEASUREMENT`;
+- else the platform's own region: in the window, on Windows the regional format (Settings › Time &
+  language › Region), on macOS the current locale (its Region setting), on the web the browser's
+  language; the command line and headless agent sessions take the platform's preferred locale.
 
-Runs without preferences (`WORDCRAFT_NO_PREFS`) stay `en-US` unless `WORDCRAFT_REGION` is set, so
-agents and screenshots give the same result on every machine. The decimal separator belongs to
-the language's own number format (CLDR): a decimal-comma language uses a comma everywhere except
+Window runs without preferences (`WORDCRAFT_NO_PREFS`) stay `en-US` unless `WORDCRAFT_REGION` is
+set, so screenshots give the same result on every machine. When the platform's region is used, the
+decimal mark of the Windows or macOS regional format (customised or not) is the one lengths are written
+with, in the window and in headless sessions alike (#11597, #11602). Otherwise the decimal separator
+belongs to the language's own number format (CLDR): a decimal-comma language uses a comma everywhere except
 where CLDR says otherwise (`de-CH`), and English, whose `en-XX` locales follow the territory, uses a
 comma in decimal-comma territories (`en-DE`, `en-PL`). Other decimal-point languages keep the point
 in any territory (`ja-PL` is `2.54 cm`), as CLDR's fallback to the language gives.
@@ -290,9 +309,15 @@ WordCraft keeps 2,54 cm).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-30 | minor | Synced upstream v0.22.0 (`e059dd7e`) with Finnish UI and embedded Voikko using craft-proof from craft-libs `c09cc994` |
+| 2026-12-16 | trivial | Added a Swedish regression for the empty Recent message on Home and Open. No catalog changes (#10815). |
+| 2026-12-09 | trivial | `craft-i18n.rev` at 02f5956: Hindi gets the shared catalog (`locales/hi/common.tsv`, 889 rows: File, Home, Bold, Undo and the other menu words shared across the apps, craft-i18n#678) and 233 more WordCraft rows (craft-i18n#668); 71 WordCraft rows moved to the shared catalog, leaving 2,962 |
+| 2026-12-05 | trivial | RFC-0011 cutover confirmation (#7861): confirmed releases (`release.yml`, `nightly-unsigned.yml`, `checkout-craft-i18n`, Flatpak manifest) set `CRAFT_I18N_DIR` and `CRAFT_I18N_REQUIRED=1`, and recorded the native release and `.wasm` size impact (raw, gzip-9, zstd) of English and the carry-over packs at `craft-i18n.rev` `217f413` |
+| 2026-12-01 | minor | Hindi interface (`hi`, Devanagari): listed in `LANGUAGES`, `hi-IN` system locales, saved preference and bundled-font tests; catalog in storytold/craft-i18n (`locales/hi/wordcraft.tsv`), `craft-i18n.rev` at 217f413; no Hindi proofing |
 | 2026-11-27 | minor | Synced upstream release v0.19.1 (`5d658dc0`) with the Finnish interface and embedded Voikko |
 | 2026-11-18 | minor | Synced upstream 0.18.1 (`6ef13b2c`) and retained the Finnish interface and embedded Voikko |
 | 2026-11-07 | minor | Synced upstream 0.16.0 (`02a802cb`); retained Finnish interface and embedded Voikko; vendored craft-proof from craft-libs `01315d9` |
+| 2026-11-02 | minor | Synced upstream 0.14.0 (`fd7f6621`); retained embedded Voikko, regional proofing and Finnish UI through shared catalog migration |
 | 2026-10-29 | minor | Bosnian interface (`bs`, Latin script): listed in `LANGUAGES`, `bs-BA` system locales, saved preference and bundled-font tests; catalog in storytold/craft-i18n (`locales/bs/wordcraft.tsv`); no Bosnian proofing |
 | 2026-11-06 | trivial | Arabic: the Home tab's Styles gallery reads from the right: Normal is the rightmost tile and the scroll arrows and More sit at the gallery's left end, as the rest of the mirrored ribbon (#5566); left to right is unchanged; regression test `the_styles_gallery_reads_from_the_right_in_a_right_to_left_interface` |
 | 2026-11-05 | trivial | Arabic letters join across a change of formatting and past hidden or deleted text (#4093) |
@@ -310,7 +335,6 @@ WordCraft keeps 2,54 cm).
 | 2026-11-01 | minor | Language packs (CP4.3–CP4.5): install and remove a language's spelling and hyphenation from File › Options › Language or the missing-pack bar, About › Language data, the commands; the default build embeds English data only; the language requests point at their packs: Lithuanian and Romanian available once language-packs-1 is published, the others waiting on craft-proof engine support |
 | 2026-11-01 | minor | English spelling reads SCOWL 2026 per English (en-US, en-GB and the British-spelling Englishes, en-CA) through the affix engine, ordinals included; `en-variants.txt` still sets each dialect's policy; Moby is the fallback and the hyphenation list (CP2, #40, #520, #1281, #1045) |
 | 2026-11-01 | trivial | Proofing paths updated for the move: the affix engine is craft-proof's `src/affix.rs` in storytold/craft-libs, the English variants and Russian supplement are craft-i18n `language-data/` files (#5202). |
-| 2026-11-02 | minor | Synced upstream 0.14.0 (`fd7f6621`); retained embedded Voikko, regional proofing and Finnish UI through shared catalog migration |
 | 2026-10-28 | trivial | Traditional Chinese interface: an installed Traditional Chinese font (PingFang TC, Microsoft JhengHei, Noto Sans CJK TC; the TC face of a pan-CJK collection) goes before the embedded Noto Sans CJK SC, whose mainland glyph shapes looked wrong to Taiwan readers; native only, wasm unchanged; estimates unchanged |
 | 2026-10-24 | minor | Preserved “Delete Around Caret in Equation” in all 27 shared WordCraft catalogs; the native/release pin and Flatpak source advance together. |
 | 2026-10-23 | minor | Interface catalogs moved to storytold/craft-i18n (`locales/<locale>/wordcraft.tsv`), looked up through craft-libs' `craft-i18n` crate and embedded from the pinned commit (`craft-i18n.rev`); strings other Crafting Apps already translate in the shared catalog now show translated; the "Open" paragraph-spacing preset no longer shows the file verb |
